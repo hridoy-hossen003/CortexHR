@@ -1,0 +1,30 @@
+model JobPost {
+  id           String        @id @default(dbgenerated("gen_random_uuid()"))
+  departmentId String        @map("department_id") @db.Uuid
+  title        String        @db.VarChar(88)
+  requirments  String?
+  salaryRange  String?       @map("salary_range") @db.VarChar(80)
+  deadline     DateTime      @db.Date
+  status       JobPostStatus @default(OPEN)
+  department   Department    @relation(fields: [departmentId], references: [id])
+
+  @@map("job_posts")
+}
+
+model Applicant {
+  id              String         @id @default(dbgenerated("gen_random_uuid()"))
+  jobPostId       String         @map("job_post_id") @db.Uuid
+  fullName        String         @map("full_name") @db.VarChar(150)
+  email           String         @db.VarChar(255)
+  phone           String?        @db.VarChar(30)
+  cvUrl           String         @map("cv_url")
+  stage           ApplicantStage @default(APPLIED)
+  interviewAt     DateTime?      @map("interview_at") @db.Timestamptz(6)
+  offerSent       Boolean        @default(false) @map("offer_sent")
+  hiredEmployeeId String?        @unique @map("hired_employee_id") @db.Uuid
+  appliedAt       DateTime       @default(now()) @map("applied_at") @db.Timestamptz(6)
+
+  @@unique([jobPostId, email])
+  @@index([stage])
+  @@map("applicants")
+}

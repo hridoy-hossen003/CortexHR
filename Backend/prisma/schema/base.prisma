@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+    ADMIN
+    HR
+    EMPLOYEE
+}
+
+enum EmployeeStatus {
+    ACTIVE
+   RESIGNED
+    TERMINATED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  HALF_DAY
+  ON_LEAVE
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayslipStatus {
+  DRAFT
+  FINALIZED
+}
+
+enum JobPostStatus {
+  OPEN
+  CLOSED
+}
+
+enum ApplicantStage {
+  APPLIED
+  INTERVIEW
+  SELECTED
+  REJECTED
+  HIRED
+}
+
+enum HrActionType {
+  AWARD
+  PROMOTION
+  WARNING
+  COMPLAINT
+  RESIGNATION
+  TERMINATION
+}
+
+enum HrActionStatus {
+  OPEN
+  APPROVED
+  REJECTED
+  CLOSED
+}
+
+enum AnnouncementCategory {
+  ANNOUNCEMENT
+  EVENT
+  POLICY
+}

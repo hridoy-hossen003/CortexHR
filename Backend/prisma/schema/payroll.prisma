@@ -1,0 +1,24 @@
+model SalaryStructure {
+    id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId  String   @unique @map("employee_id") @db.Uuid
+    basicSalary Decimal  @map("basic_salary") @db.Decimal(12, 2)
+    allowance   Decimal  @default(0) @db.Decimal(12, 2)
+    deduction   Decimal  @default(0) @db.Decimal(12, 2)
+    updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+
+    @@map("salary_structures")
+}
+
+model Payslip {
+    id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId      String        @map("employee_id") @db.Uuid
+    month           Int
+    year            Int
+    basicSalary     Decimal       @map("basic_salary") @db.Decimal(12, 2)
+    allowance       Decimal       @default(0) @db.Decimal(12, 2)
+    deduction       Decimal       @default(0) @db.Decimal(12, 2)
+    unpaidLeaveDays Decimal       @default(0) @map("unpaid_leave_days") @db.Decimal(5, 2)
+    absentDays      Decimal       @default(0) @map("absent_days") @db.Decimal(5, 2)
+    absentDeduction Decimal       @default(0) @map("absent_deduction") @db.Decimal(12, 2)
+}
