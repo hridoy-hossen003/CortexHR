@@ -1,0 +1,62 @@
+model Holiday {
+    id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    branchId String? @map("branch_id") @db.Uuid
+    title String @db.VarChar(120)
+    holidayDate DateTime @map("holiday_date")
+    branch Branch? @relation(fields: [branchId], references: [id])
+    @@unique([branchId , holidayDate])
+    @@map("holidays")
+}
+
+model Attendence {
+    id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId String @map("employee_id") @db.Uuid
+    workDate DateTime @map("work_date") @db.Date
+    checkIn DateTime? @map("check_in") @db.Timestamptz(6)
+    checkOut   DateTime?        @map("check_out") @db.Timestamptz(6)
+    status     AttendanceStatus
+
+    @@unique([employeeId, workDate])
+    @@map("attendances")
+}
+
+model LeaveType {
+    id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    name        String  @unique @db.VarChar(80)
+    annualQuota Int     @map("annual_quota")
+    isPaid      Boolean @default(true) @map("is_paid")
+
+
+    @@map("leave_types")
+}
+
+model LeaveBalance{
+    id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId   String  @map("employee_id") @db.Uuid
+    leaveTypeId  String  @map("leave_type_id") @db.Uuid
+    year         Int
+    allottedDays Decimal @map("allotted_days") @db.Decimal(5, 2)
+    usedDays     Decimal @default(0) @map("used_days") @db.Decimal(5, 2)
+   
+   
+    @@unique([employeeId, leaveTypeId, year])
+    @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId  String             @map("employee_id") @db.Uuid
+  leaveTypeId String             @map("leave_type_id") @db.Uuid
+  startDate   DateTime           @map("start_date") @db.Date
+  endDate     DateTime           @map("end_date") @db.Date
+  totalDays   Decimal            @map("total_days") @db.Decimal(5, 2)
+  reason      String?
+  status      LeaveRequestStatus @default(PENDING)
+  approvedBy  String?            @map("approved_by") @db.Uuid
+  decidedAt   DateTime?          @map("decided_at") @db.Timestamptz(6)
+  approver User? @relation("LeaveApprover"  , fields: [approvedBy] , references: [id])
+
+
+  @@index([employeeId, status])
+  @@map("leave_requests")
+}

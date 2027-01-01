@@ -1,0 +1,118 @@
+model User {
+    id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    email        String   @unique @db.VarChar(255)
+    passwordHash String   @map("password_hash") @db.VarChar(255)
+    role         UserRole
+    isActive     Boolean  @default(true) @map("is_active")
+    createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(4)
+
+    employee           Employee?
+    transfersCreated   EmployeeTransfer[]  @relation("TransferCreator")
+    approvedLeaves     LeaveRequest[]      @relation("LeaveApprover")
+    performanceReviews PerformanceReview[] @relation("PerformanceReviewer")
+    hrActionsCreated   HrAction[]          @relation("HrActionCreator")
+    announcements      Announcement[]      @relation("AnnouncementCreator")
+    aiChatLogs         AiChatLog[]
+    auditLogs          AuditLog[]
+
+    @@map("users")
+}
+
+model Branch {
+    id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    name          String             @unique @db.VarChar(255)
+    address       String?
+    timeZone      String             @default("Asia/Dhaka") @db.VarChar(64)
+    weeklyOffDays Int[]              @default([5]) @map("weekly_off_days")
+    department    Department[]
+    employees     Employee[]
+    transfersFrom EmployeeTransfer[] @relation("TransferFromBranch")
+    transfersTo   EmployeeTransfer[] @relation("TransferToBranch")
+    holidays      Holiday[]
+
+    @@map("branches")
+}
+
+model Department {
+    id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    branchId      String             @map("branch_id") @db.Uuid
+    branch        Branch             @relation(fields: [branchId], references: [id])
+    name          String             @db.VarChar(255)
+    designations  Designation[]
+    employees     Employee[]
+    transfersFrom EmployeeTransfer[] @relation("TransferFromDept")
+    transfersTo   EmployeeTransfer[] @relation("TransferToDept")
+    jobPosts      JobPost[]
+
+    @@map("departments")
+}
+
+model Designation {
+    id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    title         String     @db.VarChar(150)
+    departmetId   String     @map("department_id") @db.Uuid
+    department    Department @relation(fields: [departmetId], references: [id])
+    employees     Employee[]
+    hrActionsFrom HrAction[] @relation("HrActionFromDesignation")
+    hrActionsTo   HrAction[] @relation("HrActionToDesignation")
+
+    @@map("designations")
+}
+
+// pending work below this part..
+
+model Shift {
+    id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    name         String   @db.VarChar(150)
+    startTime    DateTime @map("start_time") @db.Time
+    endTime      DateTime @map("end_time") @db.Time
+    graceMinutes Int      @default(15) @map("grace_minutes")
+
+    @@map("shifts")
+}
+
+model Employee {
+    id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    userId              String               @unique @map("user_id") @db.Uuid
+    employeeCode        String               @unique @map("employee_code") @db.VarChar(50)
+    fullName            String               @map("full_name") @db.VarChar(150)
+    phone               String?              @db.VarChar(30)
+    avatarUrl           String?              @map("avatar_url")
+    branchId            String               @map("branch_id") @db.Uuid
+    departmentId        String               @map("department_id") @db.Uuid
+    designationId       String               @map("designation_id") @db.Uuid
+    shiftId             String               @map("shift_id") @db.Uuid
+    joiningDate         DateTime             @map("joining_date") @db.Date
+    status              EmployeeStatus       @default(ACTIVE)
+    emergencyContact    String?              @map("emergency_contact") @db.VarChar(150)
+    bankAccountInfo     String?              @map("bank_account_info")
+    PerformanceReview   PerformanceReview    @relation(fields: [performanceReviewId], references: [id])
+    user                User                 @relation(fields: [userId], references: [id])
+    trainingEnrollments TrainingEnrollment[]
+    announcementAcks    AnnouncementAck[]
+    department          Department           @relation(fields: [departmentId], references: [id])
+    branch              Branch               @relation(fields: [branchId], references: [id])
+    performanceReviewId String               @db.Uuid
+    designation         Designation          @relation(fields: [designationId], references: [id])
+
+    @@map("employees")
+}
+
+model EmployeeTransfer {
+    id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId       String     @map("employee_id") @db.Uuid
+    fromBranchId     String     @map("from_branch_id") @db.Uuid
+    toBranchId       String     @map("to_branch_id") @db.Uuid
+    fromDepartmentId String     @map("from_department_id") @db.Uuid
+    toDepartmentId   String     @map("to_department_id") @db.Uuid
+    effectiveDate    DateTime   @map("effective_date") @db.Date
+    reason           String?
+    createdBy        String     @map("created_by") @db.Uuid
+    creator          User       @relation("TransferCreator", fields: [createdBy], references: [id])
+    fromBranch       Branch     @relation("TransferFromBranch", fields: [fromBranchId], references: [id])
+    toBranch         Branch     @relation("TransferToBranch", fields: [toBranchId], references: [id])
+    fromDepartment   Department @relation("TransferFromDept", fields: [fromDepartmentId], references: [id])
+    toDepartment     Department @relation("TransferToDept", fields: [toDepartmentId], references: [id])
+
+    @@map("employee_transfers")
+}

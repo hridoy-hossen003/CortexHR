@@ -1,0 +1,110 @@
+model Training {
+    id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    title        String    @db.VarChar(150)
+    trainerName  String?   @map("trainer_name") @db.VarChar(120)
+    trainingDate DateTime? @map("training_date") @db.Date
+    maxSeats     Int?      @map("max_seats")
+
+    enrollments TrainingEnrollment[]
+
+    @@map("trainings")
+}
+
+model TrainingEnrollment {
+    id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    trainingId String  @map("training_id") @db.Uuid
+    employeeId String  @map("employee_id") @db.Uuid
+    completed  Boolean @default(false)
+    feedback   String?
+
+    training Training @relation(fields: [trainingId], references: [id])
+    employee Employee @relation(fields: [employeeId], references: [id])
+
+    @@unique([trainingId, employeeId])
+    @@map("training_enrollments")
+}
+
+model PerformanceReview {
+    id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId    String    @map("employee_id") @db.Uuid
+    reviewerId    String?   @map("reviewer_id") @db.Uuid
+    goalTitle     String    @map("goal_title") @db.VarChar(150)
+    dueDate       DateTime? @map("due_date") @db.Date
+    progressPct   Int       @default(0) @map("progress_pct")
+    rating        Decimal?  @db.Decimal(3, 1)
+    reviewerNotes String?   @map("reviewer_notes")
+    employee      Employee  @relation(fields: [employeeId], references: [id])
+    reviewer      User?     @relation("PerformanceReviewer", fields: [reviewerId], references: [id])
+
+    @@map("performance_reviews")
+}
+
+model HrAction {
+    id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    employeeId        String         @map("employee_id") @db.Uuid
+    actionType        HrActionType   @map("action_type")
+    fromDesignationId String?        @map("from_designation_id") @db.Uuid
+    toDesignationId   String?        @map("to_designation_id") @db.Uuid
+    notes             String?
+    status            HrActionStatus @default(OPEN)
+    actionDate        DateTime       @map("action_date") @db.Date
+    createdBy         String         @map("created_by") @db.Uuid
+    creator User @relation("HrActionCreator" , fields: [createdBy] , references: [id])
+    toDesignation   Designation? @relation("HrActionToDesignation", fields: [toDesignationId], references: [id])
+    fromDesignation Designation? @relation("HrActionFromDesignation" , fields: [fromDesignationId] , references: [id])
+    @@map("hr_actions")
+}
+
+model Announcement {
+    id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    title            String               @db.VarChar(180)
+    category         AnnouncementCategory
+    body             String
+    eventAt          DateTime?            @map("event_at") @db.Timestamptz(6)
+    documentUrl      String?              @map("document_url")
+    createdBy        String               @map("created_by") @db.Uuid
+    createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+    announcementAcks AnnouncementAck[]
+    creator User @relation("AnnouncementCreator" , fields: [createdBy] , references: [id])
+
+    @@map("announcements")
+}
+
+model AnnouncementAck {
+    id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    announcementId String   @map("announcement_id") @db.Uuid
+    employeeId     String   @map("employee_id") @db.Uuid
+    acknowledgedAt DateTime @default(now()) @map("acknowledged_at") @db.Timestamptz(6)
+
+    announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+    employee     Employee     @relation(fields: [employeeId], references: [id])
+
+    @@unique([announcementId, employeeId])
+    @@map("announcement_acks")
+}
+
+model AiChatLog {
+    id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    userId    String   @map("user_id") @db.Uuid
+    prompt    String
+    response  String
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+    user User @relation(fields: [userId], references: [id])
+
+    @@map("ai_chat_logs")
+}
+
+model AuditLog {
+    id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    userId    String   @map("user_id") @db.Uuid
+    action    String   @db.VarChar(50)
+    tableName String   @map("table_name") @db.VarChar(50)
+    recordId  String   @map("record_id") @db.Uuid
+    oldData   Json?    @map("old_data")
+    newData   Json?    @map("new_data")
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+    user User @relation(fields: [userId] , references: [id])
+
+    @@map("audit_logs")
+}
